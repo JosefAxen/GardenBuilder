@@ -57,6 +57,12 @@ internal static class SceneValidator
 
     public const double MaxFieldOfView = 90;
 
+    /// <summary>The largest measure a customer can give, in m² or meters.</summary>
+    public const double MaxMeasured = 10_000;
+
+    /// <summary>How far, as a share of the measure, the real size may be from it.</summary>
+    public const double MeasuredTolerance = 0.01;
+
     public static IReadOnlyList<SceneError> Validate(SceneDocument scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -83,7 +89,7 @@ internal static class SceneValidator
         var toPlace = new List<SceneElement>();
         foreach (var element in scene.Elements)
         {
-            var error = CheckGeometry(element) ?? CheckArticle(element) ?? CheckLook(element);
+            var error = CheckGeometry(element) ?? CheckArticle(element) ?? CheckLook(element) ?? CheckMeasured(element);
             if (error is not null)
             {
                 errors.Add(error);
@@ -159,6 +165,49 @@ internal static class SceneValidator
     /// An existing thing without an article is drawn from its own form and size, so it needs a form; sizes and colours
     /// must be usable when given.
     /// </summary>
+    /// <summary>
+    /// The customer's own measure: only on surfaces and lines, exactly when the source says so, and matching the real
+    /// size, so the narrower price range always rests on a size that is really there.
+    /// </summary>
+    private static SceneError? CheckMeasured(SceneElement element)
+    {
+        var (measured, size) = element switch
+        {
+            SurfaceElement surface => (surface.Measured, (double?)new Polygon(surface.Points).Area.SquareMeters),
+            LineElement line => (line.Measured, (double?)new Polyline(line.Points).Length.Meters),
+            _ => ((double?)null, (double?)null),
+        };
+        var customer = element.MeasurementSource == MeasurementSource.Customer;
+
+        // A point is priced per piece, so a customer source there would narrow nothing real. The plot and buildings are
+        // not priced; the plot gets the customer's two measures in sub-project 12.
+        if (size is null)
+        {
+            return customer && element is PointElement
+                ? new("measured-not-allowed", element.Id, $"Element {element.Id} cannot carry a customer measure.")
+                : null;
+        }
+
+        if (measured is not { } value)
+        {
+            return customer ? new("measured-missing", element.Id, $"Element {element.Id} is customer-measured without a measure.") : null;
+        }
+
+        if (!customer)
+        {
+            return new("measured-not-allowed", element.Id, $"Element {element.Id} has a measure but is not customer-measured.");
+        }
+
+        if (value <= 0 || value > MaxMeasured)
+        {
+            return new("bad-measured", element.Id, $"Element {element.Id} has a measure outside 0–{MaxMeasured}.");
+        }
+
+        return Math.Abs(size.Value - value) > MeasuredTolerance * value
+            ? new("measured-mismatch", element.Id, $"Element {element.Id} measures {size.Value:0.##} but says {value:0.##}.")
+            : null;
+    }
+
     private static SceneError? CheckLook(SceneElement element)
     {
         var (articleId, form, sizes, colors) = element switch
