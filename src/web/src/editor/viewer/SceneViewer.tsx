@@ -17,10 +17,16 @@ export function SceneViewer({ document }: { document: SceneDocument }) {
   }, [])
 
   useEffect(() => {
+    // Put back what was there when leaving: otherwise a customer's frozen garden would still be in the store, and an
+    // editor opened later in the same tab could show it, or even save it as a new design.
+    const before = useSceneStore.getState().document
     useSceneStore.setState({ readOnly: false })
     useSceneStore.getState().load(document)
     useSceneStore.setState({ readOnly: true, tool: { mode: 'select' } })
-    return () => useSceneStore.setState({ readOnly: false })
+    return () => {
+      useSceneStore.setState({ readOnly: false })
+      useSceneStore.getState().load(before)
+    }
   }, [document])
 
   return (

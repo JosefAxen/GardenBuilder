@@ -93,7 +93,7 @@ internal static class CaseEndpoints
     private static async Task<IResult> GetAsync(
         Guid id, ClaimsPrincipal user, LeadsDbContext db, IStaffAccounts staff, TimeProvider time, CancellationToken cancellationToken)
     {
-        var quote = await db.QuoteCases.Include(c => c.Requests).Include(c => c.Events).SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
+        var quote = await LoadAsync(db, id, cancellationToken);
         if (quote is null)
         {
             return TypedResults.NotFound();
@@ -101,8 +101,19 @@ internal static class CaseEndpoints
 
         if (StaffId(user) is { } staffId)
         {
-            quote.LogOpened(staffId, time.GetUtcNow());
-            await db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                quote.LogOpened(staffId, time.GetUtcNow());
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // The customer sent an update while this page loaded: show the fresh case, and that is what is read.
+                db.ChangeTracker.Clear();
+                quote = (await LoadAsync(db, id, cancellationToken))!;
+                quote.LogOpened(staffId, time.GetUtcNow());
+                await db.SaveChangesAsync(cancellationToken);
+            }
         }
 
         var names = (await staff.ListAsync(cancellationToken)).ToDictionary(s => s.Id, s => s.Name);
@@ -120,6 +131,9 @@ internal static class CaseEndpoints
                 e.To is { } to ? CaseStatuses.ToCode(to) : null,
                 e.RequestNumber))]));
     }
+
+    private static Task<QuoteCase?> LoadAsync(LeadsDbContext db, Guid id, CancellationToken cancellationToken) =>
+        db.QuoteCases.Include(c => c.Requests).Include(c => c.Events).SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
 
     private static async Task<IResult> SceneAsync(
         Guid id, int number, LeadsDbContext db, IDesignVersions versions, CancellationToken cancellationToken)
@@ -153,13 +167,26 @@ internal static class CaseEndpoints
         try
         {
             quote.ChangeStatus(status, staffId, time.GetUtcNow());
+            await db.SaveChangesAsync(cancellationToken);
         }
         catch (SameStatusException)
         {
             return TypedResults.Conflict(new CodeResponse("same-status"));
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // The customer sent an update at the same moment: the status change still applies, to the fresh case.
+            db.ChangeTracker.Clear();
+            var fresh = await db.QuoteCases.Include(c => c.Events).SingleAsync(c => c.Id == id, cancellationToken);
+            if (fresh.Status == status)
+            {
+                return TypedResults.Conflict(new CodeResponse("same-status"));
+            }
 
-        await db.SaveChangesAsync(cancellationToken);
+            fresh.ChangeStatus(status, staffId, time.GetUtcNow());
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         return TypedResults.NoContent();
     }
 }

@@ -367,4 +367,12 @@ public sealed class SceneValidatorTests
     {
         Assert.Equal("bad-measured", SingleError(ValidScene(SixBySeven(MeasurementSource.Customer, measured))).Code);
     }
+
+    [Fact]
+    public void A_verified_source_is_refused_until_staff_can_set_it()
+    {
+        // Verified gives the narrowest price range; only a salesperson on site may set it (sub-project 11b).
+        Assert.Equal("verified-not-allowed", SingleError(ValidScene(Lawn with { MeasurementSource = MeasurementSource.Verified })).Code);
+        Assert.Equal("verified-not-allowed", SingleError(ValidScene(Tree with { MeasurementSource = MeasurementSource.Verified })).Code);
+    }
 }

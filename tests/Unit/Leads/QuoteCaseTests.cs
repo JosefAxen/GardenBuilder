@@ -87,4 +87,14 @@ public sealed class QuoteCaseTests
         Assert.Equal(CaseStatus.QuoteSent, status);
         Assert.False(CaseStatuses.TryParse("archived", out _));
     }
+
+    [Fact]
+    public void A_closed_case_takes_no_update()
+    {
+        var quote = Open();
+        quote.ChangeStatus(CaseStatus.QuoteSent, Ids.New(), Monday);
+
+        Assert.Throws<CaseClosedException>(() => quote.AddUpdate(Anna, Ids.New(), 2, 7, Price, Monday.AddDays(1)));
+        Assert.Single(quote.Requests);
+    }
 }

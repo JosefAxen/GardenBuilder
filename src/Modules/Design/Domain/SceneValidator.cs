@@ -177,6 +177,12 @@ internal static class SceneValidator
             LineElement line => (line.Measured, (double?)new Polyline(line.Points).Length.Meters),
             _ => ((double?)null, (double?)null),
         };
+        // Verified gives the narrowest range and the "high" confidence; only staff may set it, from sub-project 11b.
+        if (element.MeasurementSource == MeasurementSource.Verified)
+        {
+            return new("verified-not-allowed", element.Id, $"Element {element.Id} cannot be verified from a customer's design.");
+        }
+
         var customer = element.MeasurementSource == MeasurementSource.Customer;
 
         // A point is priced per piece, so a customer source there would narrow nothing real. The plot and buildings are

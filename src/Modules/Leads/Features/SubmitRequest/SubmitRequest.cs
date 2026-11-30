@@ -104,16 +104,29 @@ internal static class SubmitRequest
         {
             return TypedResults.Created((string?)null, await SaveAsync(db, customerId, gardenId, designId, details, version, design.Revision, price, now, cancellationToken));
         }
-        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (CaseClosedException)
         {
-            // Another request for the same design was saved at the same moment: this one is an update to it, or nothing.
+            return TypedResults.Conflict(new CodeResponse("case-closed"));
+        }
+        catch (DbUpdateException e) when (e is DbUpdateConcurrencyException
+            || e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Another request for the same design, or a staff change to the case, was saved at the same moment: try
+            // once more against the fresh case, where this one is an update, or nothing, or refused as closed.
             db.ChangeTracker.Clear();
             if (await RefusalAsync(db, designId, design.Revision, cancellationToken) is { } second)
             {
                 return second;
             }
 
-            return TypedResults.Created((string?)null, await SaveAsync(db, customerId, gardenId, designId, details, version, design.Revision, price, now, cancellationToken));
+            try
+            {
+                return TypedResults.Created((string?)null, await SaveAsync(db, customerId, gardenId, designId, details, version, design.Revision, price, now, cancellationToken));
+            }
+            catch (CaseClosedException)
+            {
+                return TypedResults.Conflict(new CodeResponse("case-closed"));
+            }
         }
     }
 

@@ -238,4 +238,21 @@ public sealed class QuoteCaseAdminTests(ApiFactory factory) : IClassFixture<ApiF
         using var scope = factory.Services.CreateScope();
         Assert.Equal(CaseStatus.New, (await scope.ServiceProvider.GetRequiredService<LeadsDbContext>().QuoteCases.SingleAsync(c => c.Id == caseId, Ct)).Status);
     }
+
+    [Fact]
+    public async Task A_stale_copy_of_a_case_cannot_overwrite_a_newer_update()
+    {
+        // Staff open the case while the customer's update is being saved: the older copy must not mark it read.
+        var (client, gardenId, designId, articleId) = await SentCaseAsync();
+        var caseId = await CaseIdAsync(designId);
+        using var staffScope = factory.Services.CreateScope();
+        var staffDb = staffScope.ServiceProvider.GetRequiredService<LeadsDbContext>();
+        var stale = await staffDb.QuoteCases.Include(c => c.Requests).Include(c => c.Events).SingleAsync(c => c.Id == caseId, Ct);
+
+        await SaveAsync(client, designId, Scene(articleId, 14), 2);
+        await SubmitAsync(client, gardenId, designId, "Anna Berg");
+
+        stale.LogOpened(Ids.New(), DateTimeOffset.UtcNow);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => staffDb.SaveChangesAsync(Ct));
+    }
 }

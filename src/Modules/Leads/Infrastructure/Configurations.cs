@@ -43,6 +43,9 @@ internal sealed class QuoteCaseConfiguration : IEntityTypeConfiguration<QuoteCas
         builder.Navigation(c => c.Requests).HasField("_requests");
         builder.Navigation(c => c.Events).HasField("_events");
         builder.Ignore(c => c.IsClosed);
+        // PostgreSQL's row version (xmin): a save from an older copy of the case fails instead of overwriting a newer
+        // update, for example staff marking it read just as the customer sends an update.
+        builder.Property<uint>("Version").IsRowVersion();
     }
 }
 

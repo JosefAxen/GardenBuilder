@@ -3,6 +3,9 @@ using GardenBuilder.SharedKernel;
 
 namespace GardenBuilder.Modules.Leads.Domain;
 
+/// <summary>Thrown when the customer sends an update after the quote was sent or the case ended.</summary>
+internal sealed class CaseClosedException() : Exception("The case is closed for updates.");
+
 /// <summary>Thrown when staff set the status the case already has.</summary>
 internal sealed class SameStatusException(CaseStatus status) : Exception($"The case already has status {status}.");
 
@@ -72,6 +75,11 @@ internal sealed class QuoteCase
     public QuoteRequest AddUpdate(
         ContactDetails contact, Guid versionId, int versionNumber, int revision, PriceSnapshot price, DateTimeOffset at, int? latestNumber = null)
     {
+        if (IsClosed)
+        {
+            throw new CaseClosedException();
+        }
+
         var number = (latestNumber ?? (_requests.Count == 0 ? 0 : _requests.Max(r => r.Number))) + 1;
         var request = QuoteRequest.Create(Id, number, versionId, versionNumber, revision, price, contact, at);
         _requests.Add(request);

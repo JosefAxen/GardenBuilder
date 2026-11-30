@@ -44,6 +44,14 @@ describe('the read-only scene viewer', () => {
     expect(screen.queryByLabelText(/Jag har mätt/)).toBeNull()
   })
 
+  it('leaving the viewer puts back the design that was there, so a customer garden never reaches the editor', () => {
+    const before: SceneDocument = { formatVersion: 4, elements: [] }
+    useSceneStore.getState().load(before)
+    const { unmount } = render(<SceneViewer document={document} />)
+    unmount()
+    expect(useSceneStore.getState().document).toBe(before)
+  })
+
   it('leaving the viewer makes the editor editable again', () => {
     const { unmount } = render(<SceneViewer document={document} />)
     unmount()
