@@ -18,7 +18,7 @@ export function CustomerFlowPage() {
   return (
     <main className="start">
       <div className="start__inner">
-        <h1 className="start__mark">Drömträdgård</h1>
+        <h1 className="start__mark">GardenBuilder</h1>
         <p className="start__lead">Från foto till offertförfrågan i sex steg.</p>
         <ol className="start__steps ui-card ui-card--elevated">
           {steps.map(([step, what], index) => (

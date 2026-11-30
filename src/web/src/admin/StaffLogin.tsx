@@ -55,7 +55,7 @@ export function StaffLogin({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <main className="staff-login">
       <div className="staff-login__brand">
-        <span className="staff-login__mark">Drömträdgård</span>
+        <span className="staff-login__mark">GardenBuilder</span>
         <span className="staff-login__who">För personal</span>
       </div>
       <div className="staff-login__card ui-card ui-card--elevated">

@@ -17,7 +17,7 @@ web
 
 ## Product Purpose
 
-Drömträdgård is a sales tool for one Swedish company that plans, sells and builds gardens. The customer uploads photos,
+GardenBuilder is a sales tool for one Swedish company that plans, sells and builds gardens. The customer uploads photos,
 gets the garden rebuilt as a stylised 3D scene, gets AI design proposals, shapes their own design from the company's
 stock and sees an approximate price. The flow ends in a quote request; a seller turns it into a binding quote.
 Success: a customer goes from uploaded photo to sent quote request on their own.
@@ -46,7 +46,7 @@ honestly shows how sure it is. Nothing in a design is something the company cann
 
 ## Brand Commitments
 
-None. The company has no logo or colours the app must follow (Josef, 2026-11-19). The name Drömträdgård is the only
+None. The company has no logo or colours the app must follow (Josef, 2026-11-19). The name GardenBuilder (called Drömträdgård until 2026-11-30, Josef's choice) is the only
 brand asset.
 
 ## Evidence on Hand

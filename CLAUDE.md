@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Drömträdgård: customers design their garden in 3D from stock items and send a quote request. Read
+GardenBuilder: customers design their garden in 3D from stock items and send a quote request. Read
 [docs/design.md](docs/design.md) before larger changes; it is the source of truth for scope and rules.
 
 ## Commands

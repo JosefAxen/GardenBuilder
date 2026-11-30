@@ -16,7 +16,7 @@ afterEach(() => {
 describe('the staff login', () => {
   it('is a card under the wordmark, with labelled fields', () => {
     render(<StaffLogin onSignedIn={() => {}} />)
-    expect(screen.getByText('Drömträdgård')).toBeTruthy()
+    expect(screen.getByText('GardenBuilder')).toBeTruthy()
     expect(screen.getByText('För personal')).toBeTruthy()
     expect(screen.getByLabelText('E-post')).toBeTruthy()
     expect(screen.getByLabelText('Lösenord')).toBeTruthy()
@@ -32,7 +32,7 @@ describe('admin', () => {
         <AdminPage me={{ kind: 'staff', name: 'Josef', role: 'sales' } as never} onLogout={vi.fn(async () => false)} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('banner').textContent).toContain('Drömträdgård')
+    expect(screen.getByRole('banner').textContent).toContain('GardenBuilder')
     await userEvent.click(screen.getByRole('button', { name: 'Logga ut' }))
     expect(screen.getByRole('alert').textContent).toContain(LOGOUT_FAILED)
   })

@@ -1,4 +1,4 @@
-# GardenBuilder – Drömträdgård
+# GardenBuilder
 
 A web application where customers upload photos of their garden, get it rebuilt as a stylized 3D scene, receive
 AI design suggestions from the company's own stock, shape their own design and send a quote request. A salesperson

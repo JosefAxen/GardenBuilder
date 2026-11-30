@@ -1,10 +1,10 @@
-# Drömträdgård – designdokument
+# GardenBuilder – designdokument
 
 Nov 13, 2026 · @Josef
 
 ## Syfte
 
-Drömträdgård är ett säljverktyg för ett företag som planerar, säljer och anlägger trädgårdar. Kunden laddar upp foton på sin trädgård, får den uppbyggd som en stiliserad 3D-scen och får designförslag från AI. Sedan formar kunden sin egen design ur företagets lager och får ett ungefärligt pris.
+GardenBuilder är ett säljverktyg för ett företag som planerar, säljer och anlägger trädgårdar. Kunden laddar upp foton på sin trädgård, får den uppbyggd som en stiliserad 3D-scen och får designförslag från AI. Sedan formar kunden sin egen design ur företagets lager och får ett ungefärligt pris.
 
 Flödet slutar med en offertförfrågan. En säljare öppnar samma design i admin, justerar den och skickar den bindande offerten.
 

@@ -20,7 +20,7 @@ export function AdminPage({ me, onLogout }: { me: StaffMe; onLogout: () => Promi
     <div className="admin">
       <header className="admin-header">
         <Link to="/" className="admin-header__mark">
-          Drömträdgård <span>Admin</span>
+          GardenBuilder <span>Admin</span>
         </Link>
         <span className="admin-header__user">
           {me.name} · {ROLE_NAMES[me.role]}
