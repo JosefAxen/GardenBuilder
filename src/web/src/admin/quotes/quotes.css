@@ -153,20 +153,27 @@
   gap: var(--space-2);
 }
 
+/* The pills sit on the fir page: the chosen one is a linen card, the others are quiet outlines. */
 .quote-case__versions button {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--on-fir-3);
   border-radius: var(--radius-m);
-  background: var(--linen);
-  color: var(--ink);
+  background: transparent;
+  color: var(--on-fir-2);
   font: inherit;
   cursor: pointer;
 }
 
-.quote-case__versions button.is-current {
-  border-color: var(--fir);
-  background: var(--fir);
+.quote-case__versions button:hover {
   color: var(--on-fir);
+  border-color: var(--on-fir-2);
+}
+
+.quote-case__versions button.is-current {
+  border-color: var(--linen);
+  background: var(--linen);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
 }
 
 .quote-case__scene {
