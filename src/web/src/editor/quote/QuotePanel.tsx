@@ -1,5 +1,6 @@
 import { Send, X } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CLOSED, type ContactBy, missingText, type QuoteInput } from '../../api/quotes'
 import { Button, Field, IconButton, Notice } from '../../ui'
 import { isMeasurable } from '../measure/measure'
@@ -34,10 +35,12 @@ export function QuoteButton() {
   return (
     <div className="quote-entry">
       {mine && <span className="quote-entry__sent">{closed ? CLOSED : `Förfrågan skickad ${day.format(new Date(mine.submittedAt))}`}</span>}
-      <Button variant="accent" size="s" icon={Send} disabled={!gardenId || !saved || closed} onClick={() => setOpen(true)}>
+      {/* After a request, the button waits until the design has changed: sending the same design again does nothing. */}
+      <Button variant="accent" size="s" icon={Send} disabled={!gardenId || !saved || closed || (mine !== null && !mine.changedSince)} onClick={() => setOpen(true)}>
         {label}
       </Button>
-      {open && <QuotePanel onClose={() => setOpen(false)} />}
+      {/* On the page itself: inside the header, the scene's label and shelf would cover it. */}
+      {open && createPortal(<QuotePanel onClose={() => setOpen(false)} />, document.body)}
     </div>
   )
 }

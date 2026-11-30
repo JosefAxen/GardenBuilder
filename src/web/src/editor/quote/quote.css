@@ -15,7 +15,7 @@
 .quote-sheet {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   display: flex;
   justify-content: flex-end;
   background: color-mix(in srgb, var(--fir) 45%, transparent);

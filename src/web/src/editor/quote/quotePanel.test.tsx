@@ -80,6 +80,12 @@ describe('the quote panel', () => {
     expect(screen.getByText('Vi använder dina uppgifter bara för att kontakta dig om din trädgård och din offert.')).toBeTruthy()
   })
 
+  it('the panel lies on top of the page, not inside the header, so nothing covers it', async () => {
+    show()
+    await userEvent.click(screen.getByRole('button', { name: 'Skicka förfrågan' }))
+    expect(screen.getByRole('dialog').parentElement).toBe(document.body)
+  })
+
   it('no reminder on a sloped plot', async () => {
     show({ sloped: true })
     await userEvent.click(screen.getByRole('button', { name: 'Skicka förfrågan' }))
@@ -95,11 +101,17 @@ describe('the quote panel', () => {
   })
 
   it('after sending, thanks the customer and names the contact way', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) =>
-      init?.method === 'POST'
-        ? new Response(JSON.stringify({ caseId: 'c1', number: 1, submittedAt: '2026-11-24T09:00:00Z' }), { status: 201 })
-        : new Response(JSON.stringify({ ...mine, contact: { ...mine.contact, contactBy: 'phone', phone: '070-1234567' } }), { status: 200 }),
-    ))
+    // Like the server: no request until one is sent.
+    let sent = false
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        sent = true
+        return new Response(JSON.stringify({ caseId: 'c1', number: 1, submittedAt: '2026-11-24T09:00:00Z' }), { status: 201 })
+      }
+      return sent
+        ? new Response(JSON.stringify({ ...mine, contact: { ...mine.contact, contactBy: 'phone', phone: '070-1234567' } }), { status: 200 })
+        : new Response(null, { status: 204 })
+    }))
     show()
     await userEvent.click(screen.getByRole('button', { name: 'Skicka förfrågan' }))
     await userEvent.type(screen.getByLabelText('Namn'), 'Anna Berg')
@@ -119,9 +131,14 @@ describe('the quote panel', () => {
     expect(screen.getByText('Förfrågan skickad 24 nov.')).toBeTruthy()
   })
 
+  it('right after sending, with nothing changed, the button waits for a change', () => {
+    show({ mine })
+    expect((screen.getByRole('button', { name: 'Skicka förfrågan' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
   it('a changed design turns the button into "Skicka uppdatering"', () => {
     show({ mine: { ...mine, changedSince: true } })
-    expect(screen.getByRole('button', { name: 'Skicka uppdatering' })).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Skicka uppdatering' }) as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('a closed case says the quote is sent', () => {
