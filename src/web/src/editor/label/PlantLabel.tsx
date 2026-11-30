@@ -12,6 +12,8 @@ import { ArticleThumb } from '../shelf/ArticleThumb'
 import { formatUnitPrice } from '../shelf/shelfCards'
 import { hasThumbnail } from '../shelf/thumbnails'
 import { labelFacts, selectionName } from './labelFacts'
+import { MeasureField } from './MeasureField'
+import { isMeasurable } from '../measure/measure'
 
 /** What the selected element can be swapped for. An existing surface without an article can become any surface article. */
 function optionsFor(element: SceneElement, article: CatalogArticle | undefined, articles: CatalogArticle[]): CatalogArticle[] {
@@ -69,6 +71,8 @@ function Label({ element }: { element: SceneElement }) {
           <span>inkl. moms</span>
         </p>
       )}
+
+      {isMeasurable(element) && <MeasureField element={element} />}
 
       {removing ? (
         <div className="plant-label__actions">
