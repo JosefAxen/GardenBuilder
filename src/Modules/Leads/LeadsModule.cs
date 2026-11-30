@@ -1,5 +1,7 @@
 using GardenBuilder.Contracts;
 using GardenBuilder.Contracts.Database;
+using GardenBuilder.Contracts.Identity;
+using GardenBuilder.Modules.Leads.Features.Cases;
 using GardenBuilder.Modules.Leads.Features.SubmitRequest;
 using GardenBuilder.Modules.Leads.Infrastructure;
 using Microsoft.AspNetCore.Builder;
@@ -38,6 +40,7 @@ public static class LeadsModule
     {
         ArgumentNullException.ThrowIfNull(app);
         app.MapGroup("/api/gardens").WithTags("Leads").MapSubmitRequest().MapMyRequest();
+        app.MapGroup("/api/admin/quote-cases").WithTags("Leads").RequireAuthorization(StaffPolicies.Staff).MapCases();
         return app;
     }
 }
