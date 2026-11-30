@@ -4,6 +4,7 @@ import type { CatalogArticle } from '../api/catalog'
 import { demoScene, stressElements } from './demoScene'
 import { placementProblem } from './placement'
 import { nearPlot } from './dream/viewRules'
+import { isMeasurable, scaledTo } from './measure/measure'
 
 /**
  * Editor state. The scene document lives here and React Three Fiber renders from it;
@@ -32,6 +33,10 @@ export type SceneCommand =
   /** The house's colours and roof, for example as the photos showed them. Null colours are left out. */
   | { type: 'house-look'; id: string; wallColor: string | null; roofColor: string | null; roof: RoofShape }
   /** A saved camera view for dream images. Check it with viewProblem first. */
+  /** The customer's own measure: scales a surface or line to that size (m² or m) and marks it measured. */
+  | { type: 'measure'; id: string; value: number }
+  /** Takes the customer's measure away again; the shape stays. */
+  | { type: 'unmeasure'; id: string }
   | { type: 'add-view'; view: SceneView }
   | { type: 'remove-view'; id: string }
 
@@ -126,6 +131,18 @@ export function applyCommand(document: SceneDocument, command: SceneCommand): Sc
         }
         return next.roof === e.roof && next.wallColor === e.wallColor && next.roofColor === e.roofColor ? e : next
       })
+    case 'measure':
+      return updateElement(document, command.id, (e) => {
+        if (!isMeasurable(e)) return e
+        const measured = Math.round(command.value * 100) / 100
+        return { ...e, points: scaledTo(e, command.value), measurementSource: 'customer', measured }
+      })
+    case 'unmeasure':
+      return updateElement(document, command.id, (e) => {
+        if (!isMeasurable(e) || e.measurementSource !== 'customer') return e
+        const { measured: _measured, ...rest } = e
+        return { ...rest, measurementSource: 'estimated' }
+      })
     case 'add-view':
       return { ...document, views: [...(document.views ?? []), command.view] }
     case 'remove-view': {
@@ -176,6 +193,8 @@ type SceneState = {
   perf: Perf | null
   /** While on, the scene is drawn every frame so the fps reading means something; otherwise only on change. */
   measuring: boolean
+  /** Showing a frozen design in admin: it can be looked at and selected, but no command changes it. */
+  readOnly: boolean
   execute: (command: SceneCommand) => void
   /** Shows a saved design. Not a command and not an undo step: undo can never take back the loading itself. */
   load: (document: SceneDocument) => void
@@ -212,8 +231,10 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   detail: 'high',
   perf: null,
   measuring: false,
+  readOnly: false,
   execute: (command) =>
     set((state) => {
+      if (state.readOnly) return state
       const document = applyCommand(state.document, command)
       if (document === state.document) return state
       return { document, past: [...state.past, state.document], pastSelected: [...state.pastSelected, state.selectedId], future: [], notice: null }

@@ -15,8 +15,8 @@ public sealed record SceneDocument(int FormatVersion, IReadOnlyList<SceneElement
 {
     /// <summary>Bump when the format changes in a way old documents must be upgraded for.</summary>
     /// <remarks>Version 2 added form and size for existing things without an article, and the house's colours. Version 3
-    /// added saved views.</remarks>
-    public const int CurrentFormatVersion = 3;
+    /// added saved views. Version 4 added the customer's own measure on surfaces and lines.</remarks>
+    public const int CurrentFormatVersion = 4;
 
     /// <summary>The saved views, empty when there are none.</summary>
     [JsonIgnore]
@@ -68,18 +68,23 @@ public sealed record BuildingElement(
     : SceneElement(Id, Status, MeasurementSource);
 
 /// <summary>Lawn, paving, gravel, decking or a bed. Priced per square meter.</summary>
+/// <param name="Measured">Square meters the customer measured; set exactly when the source is
+/// <see cref="MeasurementSource.Customer"/>, and the polygon then has that area.</param>
 public sealed record SurfaceElement(
     Guid Id,
     ElementStatus Status,
     MeasurementSource MeasurementSource,
     Guid? ArticleId,
     IReadOnlyList<Point2> Points,
-    SurfaceMaterial Material)
+    SurfaceMaterial Material,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Measured = null)
     : SceneElement(Id, Status, MeasurementSource);
 
 /// <summary>A hedge, fence or edging along two or more points. Priced per meter.</summary>
 /// <param name="Form">What to draw when there is no article, e.g. an existing hedge: "hedge" or "fence".</param>
 /// <param name="Height">Meters, for an existing line without an article.</param>
+/// <param name="Measured">Meters the customer measured; set exactly when the source is
+/// <see cref="MeasurementSource.Customer"/>, and the line then has that length.</param>
 public sealed record LineElement(
     Guid Id,
     ElementStatus Status,
@@ -87,7 +92,8 @@ public sealed record LineElement(
     Guid? ArticleId,
     IReadOnlyList<Point2> Points,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Form = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Height = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Height = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Measured = null)
     : SceneElement(Id, Status, MeasurementSource);
 
 /// <summary>A tree, shrub, pot or piece of furniture. Priced per piece.</summary>

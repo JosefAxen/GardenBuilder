@@ -190,6 +190,13 @@
         "material": {
           "$ref": "#/$defs/SurfaceMaterial"
         },
+        "measured": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        },
         "id": {
           "type": "string",
           "format": "uuid"
@@ -239,6 +246,13 @@
           "default": null
         },
         "height": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        },
+        "measured": {
           "type": [
             "number",
             "null"

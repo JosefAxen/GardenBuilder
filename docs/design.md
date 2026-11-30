@@ -337,6 +337,8 @@ Spannet läggs på rader som beror på yta eller längd. Styckvaror som träd oc
 - En offertförfrågan fryser designversion och prisbild. Senare prisändringar i katalogen påverkar inte ärendet.
 - Avrundning sker en gång, på totalsumman.
 - Kunden ser alltid att priset är ungefärligt och att den bindande offerten kommer från säljaren.
+- Kunden mäter en yta eller linje på själva delen i editorn. Delen får exakt det måttet och märks "eget mått", och
+  servern godtar märkningen bara när storleken stämmer inom 1 %. Se [designen för offertförfrågan](superpowers/specs/2026-11-25-quote-request-design.md).
 
 **Offerten**
 
