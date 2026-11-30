@@ -36,6 +36,7 @@ function Label({ element }: { element: SceneElement }) {
   const headingId = useId()
   const name = selectionName(element, article)
   const removing = element.status === 'existing-remove'
+  const readOnly = useSceneStore((s) => s.readOnly)
   const facts = article && !removing ? labelFacts(article) : []
 
   return (
@@ -72,9 +73,9 @@ function Label({ element }: { element: SceneElement }) {
         </p>
       )}
 
-      {isMeasurable(element) && <MeasureField element={element} />}
+      {isMeasurable(element) && <MeasureField element={element} readOnly={readOnly} />}
 
-      {removing ? (
+      {readOnly ? null : removing ? (
         <div className="plant-label__actions">
           <Button variant="primary" icon={Undo2} onClick={keepSelected}>
             Behåll
@@ -101,7 +102,7 @@ function Label({ element }: { element: SceneElement }) {
         </div>
       )}
 
-      {swapping && !removing && options.length > 0 && (
+      {swapping && !readOnly && !removing && options.length > 0 && (
         <div className="plant-label__swap">
           <h3>Byt mot</h3>
           <p className="plant-label__hint">

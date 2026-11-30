@@ -193,6 +193,8 @@ type SceneState = {
   perf: Perf | null
   /** While on, the scene is drawn every frame so the fps reading means something; otherwise only on change. */
   measuring: boolean
+  /** Showing a frozen design in admin: it can be looked at and selected, but no command changes it. */
+  readOnly: boolean
   execute: (command: SceneCommand) => void
   /** Shows a saved design. Not a command and not an undo step: undo can never take back the loading itself. */
   load: (document: SceneDocument) => void
@@ -229,8 +231,10 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   detail: 'high',
   perf: null,
   measuring: false,
+  readOnly: false,
   execute: (command) =>
     set((state) => {
+      if (state.readOnly) return state
       const document = applyCommand(state.document, command)
       if (document === state.document) return state
       return { document, past: [...state.past, state.document], pastSelected: [...state.pastSelected, state.selectedId], future: [], notice: null }

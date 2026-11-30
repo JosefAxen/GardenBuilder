@@ -12,7 +12,7 @@ const oneDecimal = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 })
  * The customer's own measure on a lawn, bed, hedge or fence: the size today, the measure if there is one, and a field
  * to type what the customer measured. Saving scales the part to that size, so the 3D scene and the price agree.
  */
-export function MeasureField({ element }: { element: SceneElement & { kind: 'surface' | 'line' } }) {
+export function MeasureField({ element, readOnly = false }: { element: SceneElement & { kind: 'surface' | 'line' }; readOnly?: boolean }) {
   const sloped = useSceneStore((s) => s.document.elements.some((e) => e.kind === 'plot' && e.sloped))
   const [text, setText] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
@@ -35,11 +35,14 @@ export function MeasureField({ element }: { element: SceneElement & { kind: 'sur
           <span className="num">
             Eget mått: {oneDecimal.format(element.measured)} {unit}
           </span>
-          <Button size="s" variant="quiet" onClick={() => useSceneStore.getState().execute({ type: 'unmeasure', id: element.id })}>
-            Ta bort mått
-          </Button>
+          {!readOnly && (
+            <Button size="s" variant="quiet" onClick={() => useSceneStore.getState().execute({ type: 'unmeasure', id: element.id })}>
+              Ta bort mått
+            </Button>
+          )}
         </div>
       )}
+      {!readOnly && (
       <form
         className="plant-label__measure-form"
         onSubmit={(event) => {
@@ -65,6 +68,7 @@ export function MeasureField({ element }: { element: SceneElement & { kind: 'sur
           Spara mått
         </Button>
       </form>
+      )}
     </div>
   )
 }
