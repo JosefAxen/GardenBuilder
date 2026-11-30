@@ -1,5 +1,6 @@
 using GardenBuilder.Contracts;
 using GardenBuilder.Contracts.Database;
+using GardenBuilder.Modules.Leads.Features.SubmitRequest;
 using GardenBuilder.Modules.Leads.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace GardenBuilder.Modules.Leads;
@@ -27,15 +29,15 @@ public static class LeadsModule
             .UseSnakeCaseNamingConvention());
         builder.EnrichNpgsqlDbContext<LeadsDbContext>();
         builder.Services.AddScoped<IModuleMigrator, LeadsMigrator>();
+        builder.Services.TryAddSingleton(TimeProvider.System);
 
         return builder;
     }
 
     public static IEndpointRouteBuilder MapLeadsEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/leads").WithTags("Leads");
-        _ = group; // Map features here, e.g. group.MapSomething();
-
+        ArgumentNullException.ThrowIfNull(app);
+        app.MapGroup("/api/gardens").WithTags("Leads").MapSubmitRequest().MapMyRequest();
         return app;
     }
 }
