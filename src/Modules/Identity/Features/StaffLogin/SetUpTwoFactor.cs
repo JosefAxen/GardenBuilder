@@ -11,7 +11,7 @@ namespace GardenBuilder.Modules.Identity.Features.StaffLogin;
 /// <summary>First login, step three: connect the authenticator app, confirm with a code, get the recovery codes.</summary>
 internal static class SetUpTwoFactor
 {
-    private const string Issuer = "Drömträdgård";
+    private const string Issuer = "GardenBuilder";
     private const int RecoveryCodeCount = 10;
 
     /// <param name="SharedKey">The key in groups of four, for typing into the app when the QR code cannot be scanned.</param>

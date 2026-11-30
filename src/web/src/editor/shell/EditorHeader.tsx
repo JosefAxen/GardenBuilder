@@ -11,7 +11,7 @@ export function EditorHeader({ price }: { price?: ReactNode }) {
     <header className="editor-header">
       <div className="editor-brand">
         <Link to="/" className="editor-brand__mark">
-          Drömträdgård
+          GardenBuilder
         </Link>
         <SaveStatus />
       </div>

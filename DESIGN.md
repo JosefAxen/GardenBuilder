@@ -1,5 +1,5 @@
 ---
-name: Drömträdgård
+name: GardenBuilder
 description: Plantskolan, a nursery afternoon. A warm 3D garden in a rounded window inside a fir-green frame, with linen tools laid around it.
 colors:
   fir: "#1C392D"
@@ -297,7 +297,7 @@ components:
     padding: "6px 10px"
 ---
 
-# Design System: Drömträdgård
+# Design System: GardenBuilder
 
 ## Overview
 
@@ -363,7 +363,7 @@ A three-material palette: dark fir for the frame, warm linen for objects, ink fo
 **Character:** A warm, slightly quirky grotesk with nursery-sign personality, used for every role. Hierarchy comes from weight (400 / 500 / 600 / 650, and 700 for the wordmark) and a tight negative tracking on large sizes, never from a second family. Self-hosted through `@fontsource-variable/familjen-grotesk`.
 
 ### Hierarchy
-- **Display** (700, 34px, -0.03em): the Drömträdgård wordmark on the start page only.
+- **Display** (700, 34px, -0.03em): the GardenBuilder wordmark on the start page only.
 - **Headline** (650, 22px, line-height 1.15, -0.02em): the price span in the header, the total in price details, login and admin page titles.
 - **Title** (650, 19px, -0.015em): side panel titles (Foton, Förslag), admin card titles; the editor wordmark at 700.
 - **Title Small** (650, 16px): proposal card titles, sub-headings in panels.

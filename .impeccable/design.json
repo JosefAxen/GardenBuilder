@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-20T12:00:00Z",
-  "title": "Design System: Drömträdgård",
+  "title": "Design System: GardenBuilder",
   "extensions": {
     "colorMeta": {
       "terra": { "role": "primary", "displayName": "Nursery Terracotta", "canonical": "#BC522B", "tonalRamp": ["#38190D", "#5E2916", "#84391E", "#A54826", "#CD7D60", "#DEA995", "#EED4CA", "#F8EEEA"] },
@@ -32,7 +32,7 @@
       "error-soft": { "role": "state", "displayName": "Brick Wash", "canonical": "#F7E0DA" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The Drömträdgård wordmark on the start page only." },
+      "display": { "displayName": "Display", "purpose": "The GardenBuilder wordmark on the start page only." },
       "headline": { "displayName": "Headline", "purpose": "Header price span, price total, login and admin page titles." },
       "title": { "displayName": "Title", "purpose": "Side panel titles, admin card titles; the editor wordmark at 700." },
       "title-small": { "displayName": "Title Small", "purpose": "Proposal card titles and sub-headings in panels." },
