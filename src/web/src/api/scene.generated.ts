@@ -39,6 +39,7 @@ export interface SurfaceElement {
   articleId: string | null;
   points: Point2[];
   material: SurfaceMaterial;
+  measured?: number | null;
   id: string;
   status: ElementStatus;
   measurementSource: MeasurementSource;
@@ -49,6 +50,7 @@ export interface LineElement {
   points: Point2[];
   form?: string | null;
   height?: number | null;
+  measured?: number | null;
   id: string;
   status: ElementStatus;
   measurementSource: MeasurementSource;

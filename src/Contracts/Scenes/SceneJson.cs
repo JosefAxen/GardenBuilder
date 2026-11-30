@@ -56,7 +56,7 @@ public static class SceneJson
             throw new JsonException("A scene view cannot be null.");
         }
 
-        // Versions 1 and 2 lack only optional fields, so upgrading means calling it the current version, with no views.
+        // Versions 1 to 3 lack only optional fields, so upgrading means calling it the current version, with no views.
         return scene with
         {
             FormatVersion = Math.Max(scene.FormatVersion, SceneDocument.CurrentFormatVersion),
@@ -68,8 +68,8 @@ public static class SceneJson
     {
         PlotElement plot => plot.Points.All(IsFinite),
         BuildingElement building => building.Points.All(IsFinite) && double.IsFinite(building.Height),
-        SurfaceElement surface => surface.Points.All(IsFinite),
-        LineElement line => line.Points.All(IsFinite) && IsFinite(line.Height),
+        SurfaceElement surface => surface.Points.All(IsFinite) && IsFinite(surface.Measured),
+        LineElement line => line.Points.All(IsFinite) && IsFinite(line.Height) && IsFinite(line.Measured),
         PointElement point => IsFinite(point.Position) && double.IsFinite(point.Rotation) && IsFinite(point.Width) && IsFinite(point.Height),
         _ => true,
     };

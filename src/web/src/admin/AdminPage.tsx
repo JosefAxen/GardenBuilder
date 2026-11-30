@@ -1,8 +1,9 @@
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Button, Card, Notice } from '../ui'
+import { Button, Notice } from '../ui'
 import { AiPanel } from './AiPanel'
+import { QuoteList } from './quotes/QuoteList'
 import type { StaffMe } from './RequireStaff'
 import { LOGOUT_FAILED, ROLE_NAMES } from './staffLoginSteps'
 import './admin.css'
@@ -30,10 +31,7 @@ export function AdminPage({ me, onLogout }: { me: StaffMe; onLogout: () => Promi
       </header>
       <main className="admin-main">
         {logoutFailed && <Notice tone="error">{LOGOUT_FAILED}</Notice>}
-        <Card as="section" className="admin-card" aria-labelledby="admin-cases-title">
-          <h2 id="admin-cases-title">Ärenden</h2>
-          <p className="admin-muted">Ärendelista, katalog och inställningar kommer här.</p>
-        </Card>
+        <QuoteList />
         {me.role === 'admin' && <AiPanel />}
       </main>
     </div>

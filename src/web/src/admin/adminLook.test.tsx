@@ -8,7 +8,10 @@ import { AdminPage } from './AdminPage'
 import { StaffLogin } from './StaffLogin'
 import { LOGOUT_FAILED } from './staffLoginSteps'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('the staff login', () => {
   it('is a card under the wordmark, with labelled fields', () => {
@@ -23,6 +26,7 @@ describe('the staff login', () => {
 
 describe('admin', () => {
   it('has the fir header with the wordmark, and says when logging out failed', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: [], total: 0, unread: 0 })))
     render(
       <MemoryRouter>
         <AdminPage me={{ kind: 'staff', name: 'Josef', role: 'sales' } as never} onLogout={vi.fn(async () => false)} />

@@ -14,4 +14,7 @@ public sealed record PriceSpan(Money Low, Money High)
 public interface IPriceEstimates
 {
     Task<PriceSpan> EstimateAsync(SceneDocument scene, CancellationToken cancellationToken);
+
+    /// <summary>The whole estimate, line by line, for storing with a quote request.</summary>
+    Task<PriceSnapshot> SnapshotAsync(SceneDocument scene, CancellationToken cancellationToken);
 }

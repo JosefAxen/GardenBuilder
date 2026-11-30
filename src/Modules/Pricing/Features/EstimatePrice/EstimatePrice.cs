@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using GardenBuilder.Contracts.Catalog;
+using GardenBuilder.Contracts.Pricing;
 using GardenBuilder.Contracts.Scenes;
 using GardenBuilder.Modules.Pricing.Domain;
 using GardenBuilder.Modules.Pricing.Infrastructure;
@@ -140,19 +141,22 @@ internal static class EstimatePrice
             .Distinct(),
     ];
 
-    private static EstimateResponse ToResponse(PriceEstimate estimate) => new(
-        [.. estimate.Lines.Select(l => new LineResponse(Key(l.Kind), l.Label, l.Quantity, l.Unit, l.Amount.Low.Amount, l.Amount.High.Amount))],
-        new SubtotalsResponse(
-            Range(estimate.Subtotals[LineKind.Material]),
-            Range(estimate.Subtotals[LineKind.Labor]),
-            Range(estimate.Subtotals[LineKind.Removal]),
-            Range(estimate.Subtotals[LineKind.Fixed])),
-        Range(estimate.Total),
-        Range(estimate.Vat),
-        estimate.Confidence.ToString().ToLowerInvariant(),
-        estimate.MissingArticles);
+    /// <summary>Built from the snapshot, so the editor's price and a stored quote request can never disagree.</summary>
+    private static EstimateResponse ToResponse(PriceEstimate estimate)
+    {
+        var snapshot = Snapshots.From(estimate);
+        return new(
+            [.. snapshot.Lines.Select(l => new LineResponse(l.Kind, l.Label, l.Quantity, l.Unit, l.Amount.Low, l.Amount.High))],
+            new SubtotalsResponse(
+                Range(snapshot.Subtotals.Material),
+                Range(snapshot.Subtotals.Labor),
+                Range(snapshot.Subtotals.Removal),
+                Range(snapshot.Subtotals.Fixed)),
+            Range(snapshot.Total),
+            Range(snapshot.Vat),
+            snapshot.Confidence,
+            snapshot.MissingArticles);
+    }
 
-    private static string Key(LineKind kind) => kind.ToString().ToLowerInvariant();
-
-    private static RangeResponse Range(PriceRange range) => new(range.Low.Amount, range.High.Amount);
+    private static RangeResponse Range(PriceSnapshotRange range) => new(range.Low, range.High);
 }
