@@ -1,10 +1,10 @@
-# Drömträdgård – designdokument
+# GardenBuilder – designdokument
 
 Nov 13, 2026 · @Josef
 
 ## Syfte
 
-Drömträdgård är ett säljverktyg för ett företag som planerar, säljer och anlägger trädgårdar. Kunden laddar upp foton på sin trädgård, får den uppbyggd som en stiliserad 3D-scen och får designförslag från AI. Sedan formar kunden sin egen design ur företagets lager och får ett ungefärligt pris.
+GardenBuilder är ett säljverktyg för ett företag som planerar, säljer och anlägger trädgårdar. Kunden laddar upp foton på sin trädgård, får den uppbyggd som en stiliserad 3D-scen och får designförslag från AI. Sedan formar kunden sin egen design ur företagets lager och får ett ungefärligt pris.
 
 Flödet slutar med en offertförfrågan. En säljare öppnar samma design i admin, justerar den och skickar den bindande offerten.
 
@@ -258,7 +258,10 @@ kameran, och vanlig kod lägger kartorna på tomten, klipper mot tomtgränsen oc
 Se [designen för fototolkningen](superpowers/specs/2026-11-18-photo-interpretation-design.md). Modell: Claude Sonnet 5.5
 (ett prov 2026-11-18 på fem foton: nästan lika bra som Opus, 0,15 kr och 9 sekunder per foto).
 
-Drömbilden styrs av renderingen från 3D-scenen, så att växterna hamnar där de står i designen.
+Drömbilden styrs av renderingen från 3D-scenen, så att växterna hamnar där de står i designen. Kundens foton skickas
+bara med om kunden låter rutan "Skicka med mina foton" vara ikryssad, och då högst två, tagna åt samma håll som vyn.
+Bildtjänsten är inte vald än: Google och Black Forest Labs jämförs när nycklarna finns, och fram till dess ger ett
+testläge en märkt "Testbild". Se [designen för drömbilden](superpowers/specs/2026-11-21-dream-image-design.md).
 
 **Så blir designförslagen giltiga**
 
@@ -334,6 +337,8 @@ Spannet läggs på rader som beror på yta eller längd. Styckvaror som träd oc
 - En offertförfrågan fryser designversion och prisbild. Senare prisändringar i katalogen påverkar inte ärendet.
 - Avrundning sker en gång, på totalsumman.
 - Kunden ser alltid att priset är ungefärligt och att den bindande offerten kommer från säljaren.
+- Kunden mäter en yta eller linje på själva delen i editorn. Delen får exakt det måttet och märks "eget mått", och
+  servern godtar märkningen bara när storleken stämmer inom 1 %. Se [designen för offertförfrågan](superpowers/specs/2026-11-25-quote-request-design.md).
 
 **Offerten**
 

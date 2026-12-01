@@ -1,4 +1,4 @@
-// Infrastructure for Drömträdgård. See docs/design.md, "Infrastruktur och drift".
+// Infrastructure for GardenBuilder. See docs/design.md, "Infrastruktur och drift".
 // Skeleton: resources are added in week 1 (staging) and must stay identical between staging and production,
 // differing only in parameters.
 targetScope = 'resourceGroup'

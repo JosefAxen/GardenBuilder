@@ -1,5 +1,5 @@
 ---
-name: Drömträdgård
+name: GardenBuilder
 description: Plantskolan, a nursery afternoon. A warm 3D garden in a rounded window inside a fir-green frame, with linen tools laid around it.
 colors:
   fir: "#1C392D"
@@ -297,7 +297,7 @@ components:
     padding: "6px 10px"
 ---
 
-# Design System: Drömträdgård
+# Design System: GardenBuilder
 
 ## Overview
 
@@ -363,7 +363,7 @@ A three-material palette: dark fir for the frame, warm linen for objects, ink fo
 **Character:** A warm, slightly quirky grotesk with nursery-sign personality, used for every role. Hierarchy comes from weight (400 / 500 / 600 / 650, and 700 for the wordmark) and a tight negative tracking on large sizes, never from a second family. Self-hosted through `@fontsource-variable/familjen-grotesk`.
 
 ### Hierarchy
-- **Display** (700, 34px, -0.03em): the Drömträdgård wordmark on the start page only.
+- **Display** (700, 34px, -0.03em): the GardenBuilder wordmark on the start page only.
 - **Headline** (650, 22px, line-height 1.15, -0.02em): the price span in the header, the total in price details, login and admin page titles.
 - **Title** (650, 19px, -0.015em): side panel titles (Foton, Förslag), admin card titles; the editor wordmark at 700.
 - **Title Small** (650, 16px): proposal card titles, sub-headings in panels.
@@ -383,12 +383,12 @@ The editor is a fixed, full-viewport grid on fir (`100dvh`, minimum width 1024px
 
 - **Header (on fir):** wordmark with save state underneath on the left (a 6px dot before the state text); on the right, the price summary button (label, price span, note), right-aligned, which opens the price details card anchored under it at the right edge (340px wide).
 - **Scene window:** 22px radius, warm scene gradient behind the canvas. Floating inside it with 16px inset:
-  - top left, the **tool rail** (68px wide: Välj, Tomt, Hus, separator, Ångra, Gör om), with the **Ovanifrån / 3D** segmented control beside it and the **side panel** (380px, Foton or Förslag) below that control, all in one column that stops 64px above the bottom;
+  - top left, the **tool rail** (68px wide: Välj, Tomt, Hus, separator, Ångra, Gör om), with the **Ovanifrån / 3D** segmented control beside it and the **side panel** (380px, Foton, Förslag or Drömbild) below that control, all in one column that stops 64px above the bottom;
   - top centre, the **shaping strip** while editing the plot or house outline;
   - top right, the **plant label** (296px) when something is selected;
   - bottom centre, the pill **tool hint** when nothing is selected;
   - along the bottom, the **status line** (removed-count, dev wrench at the far right).
-- **Shelf:** a linen bench with a 276px left side (tabs, search, scrolling category chips that fade out at 85%) separated by a hairline from a horizontally scrolling row of 150px article cards (gap 10px, scroll-snap).
+- **Shelf:** a linen bench with a 344px left side (wide enough for the four tabs Katalog, Foton, Förslag, Drömbild) (tabs, search, scrolling category chips that fade out at 85%) separated by a hairline from a horizontally scrolling row of 150px article cards (gap 10px, scroll-snap).
 
 Spacing follows a **4px rhythm** (4, 8, 12, 16, 20, 24, 32, 40). Floating objects sit 16px from the window edges; panels pad 16–20px; control groups gap 2px inside a 3–6px track.
 
@@ -463,16 +463,24 @@ A washed-linen track (12px radius, 3px padding) with 32px tabs at 12.5px semibol
 Inline messages in the flow of a panel: 12px radius, 10px 12px padding, 17px Lucide icon (Info, TriangleAlert, CircleAlert). Info is washed linen; warn and error use their soft grounds and are announced with `role="alert"`. An optional action sits on the right.
 
 ### Navigation (editor header)
-Fir band, 80px. Wordmark at 19px/700 in on-fir (white on hover); save state under it in 12.5px on-fir-2. The price summary on the right is a transparent button with a 12px radius that turns fir-2 on hover or while open; its chevron flips. While a new price is being calculated, the value fades to 50% instead of disappearing.
+Fir band, 80px. Wordmark at 19px/700 in on-fir (white on hover); save state under it in 12.5px on-fir-2. The price summary on the right is a transparent button with a 12px radius that turns fir-2 on hover or while open; its chevron flips. While a new price is being calculated, the value fades to 50% instead of disappearing. Right of the price sits the accent "Skicka förfrågan" button (or "Skicka uppdatering" once the design has changed since the last request), with "Förfrågan skickad 24 nov." in 12.5px on-fir-2 before it; after a request it stays disabled until something changes.
 
 ### Plant label (signature)
-The selected element as a nursery tag, floating top right: linen, Lift, 18px radius, 296px wide, 26px top padding under the punched hole. Contents top to bottom: a 118px hero with the rendered model on a warm radial backdrop and a status badge; the name at 21px/650; facts as a definition list with dotted leaders; the price span (23px/650) over a hairline; one action row (for plants, two 42px washed-linen rotate icon buttons, then Byt as a fir primary button and Ta bort as danger; while marked for removal, only Behåll); then a "Byt mot" list of alternatives with colour swatches and prices. Enters with a 200ms fade-and-drop.
+The selected element as a nursery tag, floating top right: linen, Lift, 18px radius, 296px wide, 26px top padding under the punched hole. Contents top to bottom: a 118px hero with the rendered model on a warm radial backdrop and a status badge; the name at 21px/650; facts as a definition list with dotted leaders; the price span (23px/650) over a hairline; one action row (for plants, two 42px washed-linen rotate icon buttons, then Byt as a fir primary button and Ta bort as danger; while marked for removal, only Behåll); then a "Byt mot" list of alternatives with colour swatches and prices. Surfaces and lines that are priced add a measure block over a dashed hairline: "Yta ca 42 m²" (or "Längd ca 18 m") in semibold, "Eget mått: 38 m²" in fir with a quiet "Ta bort mått", then the "Jag har mätt (m²)" field and a secondary "Spara mått"; on a sloped plot the field's hint explains why the price will not narrow. In the admin viewer the label is read-only: no actions, no field, only the measure. Enters with a 200ms fade-and-drop.
 
 ### Shelf and article card (signature)
 The bench along the bottom. Each article card is 150px: a 68px media well (12px radius, warm radial backdrop) showing a rendered model thumbnail, a colour swatch for surfaces and lines, or a pulsing placeholder while it renders; then name (13.5px/650), detail (12.5px ink-3) and price (12.5px/600). A 28px white "add" button with Lift Small sits bottom right of the media; hover turns it fir, a just-added card turns it terracotta. While placing, the media gets a terracotta inset ring and a small terracotta "placing" tag; out-of-stock articles are desaturated.
 
 ### Side panel
 380px linen panel with Lift for Foton and Förslag, with a sticky header (19px title, close button). Proposal cards are white inner cards with a title, a reason, a price span and two equal buttons; the tried proposal carries the terracotta ring.
+
+The **Drömbild** panel holds, top to bottom: the saved views (name, an eye icon to show it, a bin to remove it, and an accent "Skapa drömbild" button), the name field with "Spara den här vyn", the photo consent checkbox on a linen-2 block, the quota line, and the gallery. Gallery cards are white inner cards with a 3:2 picture, badges (Inspirationsbild, Testbild, Skapas …), the view name and date, and a quiet note when the design has changed; a failed card shows the faded 3D render, the explanation and a danger "Ta bort". Clicking a finished image opens it large on a fir veil with "Offerten gäller designen, inte bilden.", Ladda ner and Stäng.
+
+### Quote request sheet
+"Skicka förfrågan" opens a 440px linen sheet from the right over a 45% fir veil (z above the label and shelf, rendered on the page itself). Top to bottom: the title and a close icon, a fir price block (the span at 2xl bold, "Priset är ungefärligt …" in on-fir-2), an info notice for estimated measures, a warn notice for discontinued parts, the contact fields (postal code and city share a row, 8rem + rest), "Hur vill du bli kontaktad?" as "Via e-post" / "Via telefon" radios, the optional message, the accent submit and the privacy line in xs ink-3. After sending, the sheet shows only the thank-you text and a primary "Tillbaka till trädgården".
+
+### Admin: Förfrågningar
+The admin page leads with the "Förfrågningar" card: the title with a terracotta count pill ("3 nya") and a "Visa" select (Öppna by default). The table has status badges, a terracotta dot and a warn badge ("Ny" / "Uppdaterad") on unread rows, the customer's name as a fir link with the street under it, the city, the price span, the confidence and the last update. A case page has its own fir header with "← Förfrågningar"; then the contact card (name at 2xl, a Status select, mailto and tel links, the preferred contact way in fir, the message as a terracotta-edged quote), the request picker (pill buttons, the current one fir), the frozen design in a 480px read-only scene, the price table "Pris som kunden såg" with the change against the previous request, and the history.
 
 ### 3D scene look (`sceneLook.ts`)
 A nursery afternoon in the scene itself: clear colour `scene-top`; hemisphere light from a warm sky (#FFF3E0) to an umber ground (#7A6A4F) at 1.15; a low golden sun (#FFE2B8, intensity 2.1) from the south-west (three.js position −14, 20, 12) casting PCF shadows. Selection is terracotta (ring under a selected plant, glow on surfaces and lines with emissive #5A2410); shaping handles are terracotta with the first corner in fir. Model colours come from the articles and are not tinted by the world. Edge-length labels while shaping are small linen tags (12px semibold).

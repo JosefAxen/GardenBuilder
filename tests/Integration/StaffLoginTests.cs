@@ -31,7 +31,7 @@ public sealed class StaffLoginTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         using var setup = await browser.GetAsync("two-factor/setup");
         var body = await setup.Content.ReadAsStringAsync(Token);
-        Assert.Contains("otpauth://totp/Dr%C3%B6mtr%C3%A4dg%C3%A5rd:", body, StringComparison.Ordinal);
+        Assert.Contains("otpauth://totp/GardenBuilder:", body, StringComparison.Ordinal);
 
         var sharedKey = System.Text.Json.JsonDocument.Parse(body).RootElement.GetProperty("sharedKey").GetString()!;
         using var confirmed = await browser.PostAsync("two-factor/setup", new { code = Totp.Code(sharedKey) });

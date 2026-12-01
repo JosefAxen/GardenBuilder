@@ -1,7 +1,7 @@
 import { ArrowLeftRight, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { CatalogArticle } from '../../api/catalog'
-import type { SceneElement, SurfaceMaterial } from '../../api/scene'
+import type { SceneElement } from '../../api/scene'
 import { Badge, Button, Card, IconButton } from '../../ui'
 import { findArticle, useCatalogStore } from '../catalogStore'
 import { useEditorUiStore } from '../editorUiStore'
@@ -11,22 +11,9 @@ import { keepSelected, removeSelected, replaceSelected, rotateSelected } from '.
 import { ArticleThumb } from '../shelf/ArticleThumb'
 import { formatUnitPrice } from '../shelf/shelfCards'
 import { hasThumbnail } from '../shelf/thumbnails'
-import { labelFacts } from './labelFacts'
-
-const MATERIAL_NAMES: Record<SurfaceMaterial, string> = {
-  grass: 'gräs',
-  paving: 'plattor',
-  gravel: 'grus',
-  decking: 'trädäck',
-  bed: 'rabatt',
-}
-
-/** The name to show for a selected element, also when it has no article (e.g. an existing lawn). */
-function selectionName(element: SceneElement, article: CatalogArticle | undefined): string {
-  if (article) return article.name
-  if (element.kind === 'surface') return `Befintlig yta (${MATERIAL_NAMES[element.material]})`
-  return 'Befintligt element'
-}
+import { labelFacts, selectionName } from './labelFacts'
+import { MeasureField } from './MeasureField'
+import { isMeasurable } from '../measure/measure'
 
 /** What the selected element can be swapped for. An existing surface without an article can become any surface article. */
 function optionsFor(element: SceneElement, article: CatalogArticle | undefined, articles: CatalogArticle[]): CatalogArticle[] {
@@ -49,6 +36,7 @@ function Label({ element }: { element: SceneElement }) {
   const headingId = useId()
   const name = selectionName(element, article)
   const removing = element.status === 'existing-remove'
+  const readOnly = useSceneStore((s) => s.readOnly)
   const facts = article && !removing ? labelFacts(article) : []
 
   return (
@@ -85,7 +73,9 @@ function Label({ element }: { element: SceneElement }) {
         </p>
       )}
 
-      {removing ? (
+      {isMeasurable(element) && <MeasureField element={element} readOnly={readOnly} />}
+
+      {readOnly ? null : removing ? (
         <div className="plant-label__actions">
           <Button variant="primary" icon={Undo2} onClick={keepSelected}>
             Behåll
@@ -112,7 +102,7 @@ function Label({ element }: { element: SceneElement }) {
         </div>
       )}
 
-      {swapping && !removing && options.length > 0 && (
+      {swapping && !readOnly && !removing && options.length > 0 && (
         <div className="plant-label__swap">
           <h3>Byt mot</h3>
           <p className="plant-label__hint">

@@ -42,6 +42,27 @@ internal static class SceneValidator
     /// <summary>The largest width or height an existing thing without an article may have, in meters.</summary>
     public const double MaxThingSize = 40;
 
+    public const int MaxViews = 8;
+
+    public const int MaxViewName = 40;
+
+    /// <summary>A view may stand outside the plot, on the street or a neighbour's lawn, but not far away.</summary>
+    public const double ViewTolerance = 10;
+
+    public const double MinEyeHeight = 0.5;
+
+    public const double MaxViewHeight = 30;
+
+    public const double MinFieldOfView = 20;
+
+    public const double MaxFieldOfView = 90;
+
+    /// <summary>The largest measure a customer can give, in m² or meters.</summary>
+    public const double MaxMeasured = 10_000;
+
+    /// <summary>How far, as a share of the measure, the real size may be from it.</summary>
+    public const double MeasuredTolerance = 0.01;
+
     public static IReadOnlyList<SceneError> Validate(SceneDocument scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -68,7 +89,7 @@ internal static class SceneValidator
         var toPlace = new List<SceneElement>();
         foreach (var element in scene.Elements)
         {
-            var error = CheckGeometry(element) ?? CheckArticle(element) ?? CheckLook(element);
+            var error = CheckGeometry(element) ?? CheckArticle(element) ?? CheckLook(element) ?? CheckMeasured(element);
             if (error is not null)
             {
                 errors.Add(error);
@@ -96,7 +117,39 @@ internal static class SceneValidator
                 .Select(e => new SceneError("outside-plot", e.Id, $"Element {e.Id} lies more than {PlotTolerance} m outside the plot.")));
         }
 
+        errors.AddRange(CheckViews(scene.ViewsOrEmpty, plot));
         return errors;
+    }
+
+    private static IEnumerable<SceneError> CheckViews(IReadOnlyList<SceneView> views, Polygon? plot)
+    {
+        if (views.Count > MaxViews)
+        {
+            yield return new SceneError("too-many-views", null, $"A design may have at most {MaxViews} views; found {views.Count}.");
+            yield break;
+        }
+
+        foreach (var view in views)
+        {
+            var name = view.Name?.Trim() ?? string.Empty;
+            if (name.Length is 0 or > MaxViewName)
+            {
+                yield return new SceneError("bad-view-name", view.Id, $"View {view.Id} needs a name of 1 to {MaxViewName} characters.");
+            }
+            else if (view.Eye.Height is < MinEyeHeight or > MaxViewHeight || view.Target.Height is < 0 or > MaxViewHeight)
+            {
+                yield return new SceneError("bad-view-height", view.Id, $"View {view.Id} has an eye height outside {MinEyeHeight}–{MaxViewHeight} m or a target outside 0–{MaxViewHeight} m.");
+            }
+            else if (view.FieldOfView is < MinFieldOfView or > MaxFieldOfView)
+            {
+                yield return new SceneError("bad-field-of-view", view.Id, $"View {view.Id} has a field of view outside {MinFieldOfView}–{MaxFieldOfView} degrees.");
+            }
+            else if (plot is not null
+                && (plot.DistanceTo(new Point2(view.Eye.X, view.Eye.Y)) > ViewTolerance || plot.DistanceTo(new Point2(view.Target.X, view.Target.Y)) > ViewTolerance))
+            {
+                yield return new SceneError("view-outside-plot", view.Id, $"View {view.Id} stands or looks more than {ViewTolerance} m outside the plot.");
+            }
+        }
     }
 
     private static IEnumerable<Point2> PointsOf(SceneElement element) => element switch
@@ -112,6 +165,55 @@ internal static class SceneValidator
     /// An existing thing without an article is drawn from its own form and size, so it needs a form; sizes and colours
     /// must be usable when given.
     /// </summary>
+    /// <summary>
+    /// The customer's own measure: only on surfaces and lines, exactly when the source says so, and matching the real
+    /// size, so the narrower price range always rests on a size that is really there.
+    /// </summary>
+    private static SceneError? CheckMeasured(SceneElement element)
+    {
+        var (measured, size) = element switch
+        {
+            SurfaceElement surface => (surface.Measured, (double?)new Polygon(surface.Points).Area.SquareMeters),
+            LineElement line => (line.Measured, (double?)new Polyline(line.Points).Length.Meters),
+            _ => ((double?)null, (double?)null),
+        };
+        // Verified gives the narrowest range and the "high" confidence; only staff may set it, from sub-project 11b.
+        if (element.MeasurementSource == MeasurementSource.Verified)
+        {
+            return new("verified-not-allowed", element.Id, $"Element {element.Id} cannot be verified from a customer's design.");
+        }
+
+        var customer = element.MeasurementSource == MeasurementSource.Customer;
+
+        // A point is priced per piece, so a customer source there would narrow nothing real. The plot and buildings are
+        // not priced; the plot gets the customer's two measures in sub-project 12.
+        if (size is null)
+        {
+            return customer && element is PointElement
+                ? new("measured-not-allowed", element.Id, $"Element {element.Id} cannot carry a customer measure.")
+                : null;
+        }
+
+        if (measured is not { } value)
+        {
+            return customer ? new("measured-missing", element.Id, $"Element {element.Id} is customer-measured without a measure.") : null;
+        }
+
+        if (!customer)
+        {
+            return new("measured-not-allowed", element.Id, $"Element {element.Id} has a measure but is not customer-measured.");
+        }
+
+        if (value <= 0 || value > MaxMeasured)
+        {
+            return new("bad-measured", element.Id, $"Element {element.Id} has a measure outside 0–{MaxMeasured}.");
+        }
+
+        return Math.Abs(size.Value - value) > MeasuredTolerance * value
+            ? new("measured-mismatch", element.Id, $"Element {element.Id} measures {size.Value:0.##} but says {value:0.##}.")
+            : null;
+    }
+
     private static SceneError? CheckLook(SceneElement element)
     {
         var (articleId, form, sizes, colors) = element switch

@@ -1,0 +1,204 @@
+/* "Förfrågningar" in admin: the case list and one case. Plantskolan tokens only. */
+
+.quote-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.quote-list__head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.quote-list__count {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--terra);
+  color: var(--white);
+  font-size: var(--text-s);
+  font-weight: var(--weight-semibold);
+}
+
+.quote-list__filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.quote-list__filter select {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-s);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.quote-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-s);
+}
+
+.quote-table th,
+.quote-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.quote-table thead th {
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+}
+
+.quote-table tfoot th,
+.quote-table tfoot td {
+  font-weight: var(--weight-semibold);
+  border-bottom: 0;
+}
+
+.quote-table td.num {
+  white-space: nowrap;
+}
+
+.quote-table tr.is-unread .quote-table__name {
+  font-weight: var(--weight-bold);
+}
+
+.quote-table__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quote-table__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.quote-table__name {
+  display: block;
+  color: var(--fir);
+  font-weight: var(--weight-semibold);
+}
+
+.quote-table__street {
+  color: var(--ink-3);
+}
+
+/* ---------- One case */
+.quote-case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.quote-case__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.quote-case__title h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.quote-case__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-3) 0 0;
+}
+
+.quote-case__facts dt {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.quote-case__facts dd {
+  margin: 0;
+}
+
+.quote-case__way {
+  margin: var(--space-3) 0 0;
+  font-weight: var(--weight-semibold);
+  color: var(--fir);
+}
+
+.quote-case__message {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--terra);
+  border-radius: var(--radius-s);
+  background: var(--linen-2);
+}
+
+.quote-case__versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The pills sit on the fir page: the chosen one is a linen card, the others are quiet outlines. */
+.quote-case__versions button {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--on-fir-3);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--on-fir-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.quote-case__versions button:hover {
+  color: var(--on-fir);
+  border-color: var(--on-fir-2);
+}
+
+.quote-case__versions button.is-current {
+  border-color: var(--linen);
+  background: var(--linen);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.quote-case__scene {
+  position: relative;
+  height: 480px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--scene-mid);
+}
+
+.quote-case__scene .scene-viewer {
+  position: absolute;
+  inset: 0;
+}
+
+.quote-case__history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-s);
+}
+
+.quote-case__history .num {
+  color: var(--ink-3);
+}

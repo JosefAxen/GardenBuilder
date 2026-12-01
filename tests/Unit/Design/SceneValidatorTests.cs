@@ -70,7 +70,7 @@ public sealed class SceneValidatorTests
     [Fact]
     public void Unknown_format_version_is_an_error()
     {
-        var error = SingleError(ValidScene() with { FormatVersion = 3 });
+        var error = SingleError(ValidScene() with { FormatVersion = 5 });
 
         Assert.Equal("format-version", error.Code);
         Assert.Null(error.ElementId);
@@ -260,5 +260,119 @@ public sealed class SceneValidatorTests
         var scene = SceneJson.Deserialize(json);
 
         Assert.Empty(SceneValidator.Validate(scene));
+    }
+
+    private static SceneView View(string name = "Från altanen", double eyeX = 0, double eyeY = -12, double eyeHeight = 1.7, double fov = 50) =>
+        new(Ids.New(), name, new Point3(eyeX, eyeY, eyeHeight), new Point3(0, 5, 1), fov);
+
+    private static SceneDocument WithViews(params SceneView[] views) => ValidScene() with { Views = views };
+
+    [Fact]
+    public void A_view_nine_meters_outside_the_plot_is_valid()
+    {
+        Assert.Empty(SceneValidator.Validate(WithViews(View(eyeY: -19))));
+    }
+
+    [Fact]
+    public void A_view_eleven_meters_outside_the_plot_is_refused()
+    {
+        Assert.Equal("view-outside-plot", SingleError(WithViews(View(eyeY: -21))).Code);
+    }
+
+    [Fact]
+    public void Nine_views_are_too_many()
+    {
+        Assert.Equal("too-many-views", SingleError(WithViews([.. Enumerable.Range(0, 9).Select(_ => View())])).Code);
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("En vy med ett namn som är alldeles för långt")]
+    public void A_view_needs_a_short_name(string name)
+    {
+        Assert.Equal("bad-view-name", SingleError(WithViews(View(name))).Code);
+    }
+
+    [Theory]
+    [InlineData(0.4)]
+    [InlineData(30.5)]
+    public void A_view_height_must_be_sensible(double height)
+    {
+        Assert.Equal("bad-view-height", SingleError(WithViews(View(eyeHeight: height))).Code);
+    }
+
+    [Theory]
+    [InlineData(19)]
+    [InlineData(91)]
+    public void A_field_of_view_must_be_sensible(double fov)
+    {
+        Assert.Equal("bad-field-of-view", SingleError(WithViews(View(fov: fov))).Code);
+    }
+
+    /// <summary>A new 6 × 7 m lawn (42 m²) inside the plot.</summary>
+    private static SurfaceElement SixBySeven(MeasurementSource source, double? measured) => new(
+        Lawn.Id, ElementStatus.New, source, Article, [new(-3, -8), new(3, -8), new(3, -1), new(-3, -1)], SurfaceMaterial.Grass, measured);
+
+    [Fact]
+    public void A_measured_lawn_that_matches_its_size_is_valid()
+    {
+        Assert.Empty(SceneValidator.Validate(ValidScene(SixBySeven(MeasurementSource.Customer, 42.3))));
+    }
+
+    [Fact]
+    public void A_measure_more_than_one_percent_off_is_a_mismatch()
+    {
+        Assert.Equal("measured-mismatch", SingleError(ValidScene(SixBySeven(MeasurementSource.Customer, 38))).Code);
+    }
+
+    [Fact]
+    public void A_measured_hedge_within_one_percent_is_valid()
+    {
+        var hedge = Hedge with { Points = [new(-5, -9.5), new(5, -9.5)], MeasurementSource = MeasurementSource.Customer, Measured = 10.05 };
+
+        Assert.Empty(SceneValidator.Validate(ValidScene(hedge)));
+    }
+
+    [Fact]
+    public void A_customer_source_without_a_measure_is_missing_it()
+    {
+        Assert.Equal("measured-missing", SingleError(ValidScene(SixBySeven(MeasurementSource.Customer, null))).Code);
+    }
+
+    [Fact]
+    public void A_measure_without_the_customer_source_is_not_allowed()
+    {
+        Assert.Equal("measured-not-allowed", SingleError(ValidScene(SixBySeven(MeasurementSource.Estimated, 42))).Code);
+    }
+
+    [Fact]
+    public void A_customer_source_on_a_tree_is_not_allowed()
+    {
+        Assert.Equal("measured-not-allowed", SingleError(ValidScene(Tree with { MeasurementSource = MeasurementSource.Customer })).Code);
+    }
+
+    [Fact]
+    public void A_customer_source_on_the_plot_or_house_is_allowed_since_they_are_not_priced()
+    {
+        Assert.Empty(SceneValidator.Validate(ValidScene(
+            House with { MeasurementSource = MeasurementSource.Customer },
+            Plot with { MeasurementSource = MeasurementSource.Customer })));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(10_001)]
+    public void A_measure_must_be_above_zero_and_at_most_ten_thousand(double measured)
+    {
+        Assert.Equal("bad-measured", SingleError(ValidScene(SixBySeven(MeasurementSource.Customer, measured))).Code);
+    }
+
+    [Fact]
+    public void A_verified_source_is_refused_until_staff_can_set_it()
+    {
+        // Verified gives the narrowest price range; only a salesperson on site may set it (sub-project 11b).
+        Assert.Equal("verified-not-allowed", SingleError(ValidScene(Lawn with { MeasurementSource = MeasurementSource.Verified })).Code);
+        Assert.Equal("verified-not-allowed", SingleError(ValidScene(Tree with { MeasurementSource = MeasurementSource.Verified })).Code);
     }
 }

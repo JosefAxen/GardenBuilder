@@ -41,7 +41,7 @@ public sealed class SceneJsonTests
 
         var json = SceneJson.Serialize(scene);
 
-        Assert.Contains("\"formatVersion\":2", json, StringComparison.Ordinal);
+        Assert.Contains("\"formatVersion\":4", json, StringComparison.Ordinal);
         Assert.Contains("\"kind\":\"point\"", json, StringComparison.Ordinal);
         Assert.Contains("\"status\":\"existing-keep\"", json, StringComparison.Ordinal);
         Assert.Contains("\"measurementSource\":\"estimated\"", json, StringComparison.Ordinal);
@@ -121,9 +121,9 @@ public sealed class SceneJsonTests
     public void Unsupported_format_version_is_named_in_the_error()
     {
         // A future version may carry fields this version does not know; the error must say "version", not "camera".
-        var error = Assert.Throws<JsonException>(() => SceneJson.Deserialize("""{"formatVersion":3,"elements":[],"camera":{}}"""));
+        var error = Assert.Throws<JsonException>(() => SceneJson.Deserialize("""{"formatVersion":5,"elements":[],"camera":{}}"""));
 
-        Assert.Contains("format version 3", error.Message, StringComparison.Ordinal);
+        Assert.Contains("format version 5", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public sealed class SceneJsonTests
     }
 
     [Fact]
-    public void Version_1_is_read_as_version_2()
+    public void Version_1_is_read_as_version_4()
     {
         const string json = """
             {"formatVersion":1,"elements":[{"kind":"point","id":"019a7d3c-0000-7000-8000-000000000002","status":"existing-keep",
@@ -183,14 +183,8 @@ public sealed class SceneJsonTests
 
         var scene = SceneJson.Deserialize(json);
 
-        Assert.Equal(2, scene.FormatVersion);
+        Assert.Equal(4, scene.FormatVersion);
         Assert.Null(Assert.IsType<PointElement>(Assert.Single(scene.Elements)).Form);
-    }
-
-    [Fact]
-    public void Version_3_is_refused()
-    {
-        Assert.Throws<JsonException>(() => SceneJson.Deserialize("""{"formatVersion":3,"elements":[]}"""));
     }
 
     [Fact]
@@ -223,5 +217,71 @@ public sealed class SceneJsonTests
 
         Assert.DoesNotContain("\"form\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("\"width\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reads_version_2_and_upgrades_to_4_with_no_views()
+    {
+        var json = SceneJson.Serialize(EveryKind() with { Views = [] }).Replace("\"formatVersion\":4", "\"formatVersion\":2", StringComparison.Ordinal).Replace(",\"views\":[]", "", StringComparison.Ordinal);
+
+        var scene = SceneJson.Deserialize(json);
+
+        Assert.Equal(4, scene.FormatVersion);
+        Assert.NotNull(scene.Views);
+        Assert.Empty(scene.Views);
+    }
+
+    [Fact]
+    public void Round_trips_a_view()
+    {
+        var view = new SceneView(Ids.New(), "Från altanen", new Point3(5, -9, 1.7), new Point3(10, 8, 1), 50);
+        var scene = EveryKind() with { Views = [view] };
+
+        var read = SceneJson.Deserialize(SceneJson.Serialize(scene));
+
+        Assert.Equal(view, Assert.Single(read.ViewsOrEmpty));
+        Assert.Contains("\"views\":[{", SceneJson.Serialize(scene), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Always_writes_views_even_when_none_were_given()
+    {
+        Assert.Contains("\"views\":[]", SceneJson.Serialize(EveryKind()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reads_version_3_and_upgrades_to_4()
+    {
+        var json = SceneJson.Serialize(EveryKind()).Replace("\"formatVersion\":4", "\"formatVersion\":3", StringComparison.Ordinal);
+
+        var scene = SceneJson.Deserialize(json);
+
+        Assert.Equal(4, scene.FormatVersion);
+        Assert.Null(scene.Elements.OfType<SurfaceElement>().Single().Measured);
+    }
+
+    [Fact]
+    public void Round_trips_a_measured_lawn()
+    {
+        var lawn = new SurfaceElement(Ids.New(), ElementStatus.New, MeasurementSource.Customer, ArticleId,
+            [new(0, 0), new(6, 0), new(6, 7), new(0, 7)], SurfaceMaterial.Grass, Measured: 38);
+        var hedge = new LineElement(Ids.New(), ElementStatus.New, MeasurementSource.Customer, ArticleId, [new(0, 0), new(10, 0)], Measured: 10);
+        var scene = EveryKind() with { Elements = [.. EveryKind().Elements, lawn, hedge] };
+
+        var json = SceneJson.Serialize(scene);
+        var read = SceneJson.Deserialize(json);
+
+        Assert.Contains("\"measured\":38", json, StringComparison.Ordinal);
+        Assert.Equal(38, read.Elements.OfType<SurfaceElement>().Single(s => s.Id == lawn.Id).Measured);
+        Assert.Equal(10, read.Elements.OfType<LineElement>().Single(l => l.Id == hedge.Id).Measured);
+        Assert.DoesNotContain("\"measured\":null", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Refuses_version_5()
+    {
+        var json = SceneJson.Serialize(EveryKind()).Replace("\"formatVersion\":4", "\"formatVersion\":5", StringComparison.Ordinal);
+
+        Assert.Throws<JsonException>(() => SceneJson.Deserialize(json));
     }
 }

@@ -9,6 +9,7 @@ export type SurfaceMaterial = "grass" | "paving" | "gravel" | "decking" | "bed";
 export interface SceneDocument {
   formatVersion: number;
   elements: SceneElement[];
+  views?: SceneView[] | null;
 }
 export interface PlotElement {
   kind: "plot";
@@ -38,6 +39,7 @@ export interface SurfaceElement {
   articleId: string | null;
   points: Point2[];
   material: SurfaceMaterial;
+  measured?: number | null;
   id: string;
   status: ElementStatus;
   measurementSource: MeasurementSource;
@@ -48,6 +50,7 @@ export interface LineElement {
   points: Point2[];
   form?: string | null;
   height?: number | null;
+  measured?: number | null;
   id: string;
   status: ElementStatus;
   measurementSource: MeasurementSource;
@@ -63,4 +66,16 @@ export interface PointElement {
   id: string;
   status: ElementStatus;
   measurementSource: MeasurementSource;
+}
+export interface SceneView {
+  id: string;
+  name: string;
+  eye: Point3;
+  target: Point3;
+  fieldOfView: number;
+}
+export interface Point3 {
+  x: number;
+  y: number;
+  height: number;
 }
